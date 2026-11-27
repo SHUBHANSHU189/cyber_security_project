@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>File History Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f6f9;
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #222;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            margin-top: 25px;
+        }
+
+        th, td {
+            padding: 14px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #263b5e;
+            color: white;
+        }
+
+        td.hash {
+            word-break: break-all;
+            font-size: 12px;
+        }
+
+        tr:nth-child(even) {
+            background: #f2f2f2;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            text-decoration: none;
+            color: white;
+            background: #263b5e;
+            padding: 10px 18px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>File Integrity Monitoring System</h1>
+    <h2>Uploaded File History</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Filename</th>
+                <th>SHA-256 Hash</th>
+                <th>Upload Date</th>
+            </tr>
+        </thead>
+
+        <tbody id="fileTable">
+            <tr>
+                <td colspan="4">Loading records...</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="/">Back to Home</a>
+
+    <script>
+        async function loadRecords() {
+
+            const response = await fetch("/records");
+            const records = await response.json();
+
+            const table = document.getElementById("fileTable");
+
+            table.innerHTML = "";
+
+            if (records.length === 0) {
+                table.innerHTML =
+                    "<tr><td colspan='4'>No files uploaded yet.</td></tr>";
+                return;
+            }
+
+            records.forEach(record => {
+
+                const row = document.createElement("tr");
+
+                [
+                    record.id,
+                    record.filename,
+                    record.file_hash,
+                    record.created_at
+                ].forEach((value, index) => {
+
+                    const cell = document.createElement("td");
+
+                    if (index === 2) {
+                        cell.className = "hash";
+                    }
+
+                    cell.textContent = value;
+                    row.appendChild(cell);
+                });
+
+                table.appendChild(row);
+            });
+        }
+
+        loadRecords();
+    </script>
+
+</body>
+</html>

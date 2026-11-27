@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>File Integrity Verification</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f6f9;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 12px;
+            margin: 12px 0;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: #263b5e;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        .safe {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .tampered {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>File Integrity Verification</h1>
+
+    <label>Select Original File Record:</label>
+
+    <select id="recordId">
+        <option value="">Loading records...</option>
+    </select>
+
+    <label>Upload File for Verification:</label>
+
+    <input type="file" id="verifyFile">
+
+    <button onclick="verifyFile()">
+        Verify File Integrity
+    </button>
+
+    <div id="result"></div>
+
+    <a href="/">Back to Home</a>
+
+</div>
+
+<script>
+
+async function loadRecords() {
+
+    const response = await fetch("/records");
+    const records = await response.json();
+
+    const select = document.getElementById("recordId");
+
+    select.innerHTML = '<option value="">Select a record</option>';
+
+    records.forEach(record => {
+
+        const option = document.createElement("option");
+
+        option.value = record.id;
+        option.textContent =
+            record.id + " - " + record.filename;
+
+        select.appendChild(option);
+
+    });
+}
+
+
+async function verifyFile() {
+
+    const file = document.getElementById("verifyFile").files[0];
+    const recordId = document.getElementById("recordId").value;
+
+    if (!file || !recordId) {
+        alert("Please select a record and upload a file!");
+        return;
+    }
+
+    const formData = new FormData();
+
+    formData.append("file", file);
+    formData.append("record_id", recordId);
+
+    const result = document.getElementById("result");
+
+    result.textContent = "Verifying file...";
+
+    try {
+
+        const response = await fetch("/verify", {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Verification failed");
+        }
+
+        result.className =
+            data.status === "SAFE" ? "safe" : "tampered";
+
+        result.innerHTML = `
+            <h2>${data.status}</h2>
+            <p>${data.message}</p>
+            <p><b>Original File:</b> ${data.original_filename}</p>
+            <p><b>Original Hash:</b> ${data.original_hash}</p>
+            <p><b>New Hash:</b> ${data.new_hash}</p>
+        `;
+
+    } catch (error) {
+
+        result.className = "";
+        result.textContent = error.message;
+
+    }
+}
+
+loadRecords();
+
+</script>
+
+</body>
+</html>

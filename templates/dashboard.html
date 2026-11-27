@@ -1,0 +1,47 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cybersecurity Dashboard</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+    </head>
+
+<body>
+
+    <h1>File Integrity Monitoring Dashboard</h1>
+
+    <div class="container">
+
+        <div class="card">
+            <p>Total Files Stored</p>
+            <h2 class="blue">{{ total_files }}</h2>
+        </div>
+
+        <div class="card">
+            <p>SAFE Verifications</p>
+            <h2 class="safe">{{ safe_count }}</h2>
+        </div>
+
+        <div class="card">
+            <p>TAMPERED Files Detected</p>
+            <h2 class="danger">{{ tampered_count }}</h2>
+        </div>
+
+        <div class="card">
+            <p>Total Verifications</p>
+            <h2 class="blue">{{ total_verifications }}</h2>
+        </div>
+
+    </div>
+
+    <div class="links">
+        <a href="/">Home</a>
+        <a href="/history">File History</a>
+        <a href="/verify-page">Verify Files</a>
+        <a href="/verification-history">Verification History</a>
+    </div>
+
+</body>
+</html>

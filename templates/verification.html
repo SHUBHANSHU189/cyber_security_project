@@ -1,0 +1,33 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Verification History</title>
+</head>
+<body>
+
+    <h1>File Verification History</h1>
+
+    <table border="1" cellpadding="10">
+        <tr>
+            <th>ID</th>
+            <th>Filename</th>
+            <th>Result</th>
+            <th>Verified At</th>
+        </tr>
+
+        {% for item in history %}
+        <tr>
+            <td>{{ item.id }}</td>
+            <td>{{ item.filename }}</td>
+            <td>{{ item.result }}</td>
+            <td>{{ item.verified_at }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <br>
+    <a href="/">Back to Home</a>
+
+</body>
+</html>
